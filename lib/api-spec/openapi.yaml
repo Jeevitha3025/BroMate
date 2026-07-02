@@ -1,22 +1,43 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: BroMato API — AI Creator Buddy for College Life
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard and overview data
+  - name: tasks
+    description: Creator tasks
+  - name: academic
+    description: Academic schedule events
+  - name: content
+    description: Content items (reels, posts, drafts)
+  - name: prompts
+    description: Prompt-to-Reel AI generation
+  - name: memory
+    description: AI Creator Memory
+  - name: workspaces
+    description: Platform Workspaces
+  - name: schedule
+    description: Smart Scheduling
+  - name: analytics
+    description: Analytics & growth data
+  - name: burnout
+    description: Burnout Monitor
+  - name: simulator
+    description: AI Growth Simulator
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +45,546 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get full dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /tasks:
+    get:
+      operationId: getTasks
+      tags: [tasks]
+      summary: List creator tasks
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, in_progress, done, skipped]
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a creator task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /academic/events:
+    get:
+      operationId: getAcademicEvents
+      tags: [academic]
+      summary: List academic events (classes, exams, assignments, internships)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [class, exam, assignment, internship, club, other]
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of academic events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AcademicEvent"
+    post:
+      operationId: createAcademicEvent
+      tags: [academic]
+      summary: Create an academic event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcademicEventInput"
+      responses:
+        "201":
+          description: Created event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcademicEvent"
+
+  /academic/busy-weeks:
+    get:
+      operationId: getBusyWeeks
+      tags: [academic]
+      summary: AI-detected busy weeks for next 8 weeks
+      responses:
+        "200":
+          description: Busy week predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BusyWeek"
+
+  /content:
+    get:
+      operationId: getContent
+      tags: [content]
+      summary: List content items
+      parameters:
+        - name: platform
+          in: query
+          schema:
+            type: string
+            enum: [instagram, youtube, linkedin, all]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, scheduled, published, archived]
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [reel, post, video, article, story]
+      responses:
+        "200":
+          description: List of content items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContentItem"
+    post:
+      operationId: createContent
+      tags: [content]
+      summary: Create a content item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentInput"
+      responses:
+        "201":
+          description: Created content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+
+  /content/{id}:
+    get:
+      operationId: getContentItem
+      tags: [content]
+      summary: Get a single content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+    patch:
+      operationId: updateContent
+      tags: [content]
+      summary: Update a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentUpdate"
+      responses:
+        "200":
+          description: Updated content item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentItem"
+    delete:
+      operationId: deleteContent
+      tags: [content]
+      summary: Delete a content item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /prompts/generate:
+    post:
+      operationId: generateReel
+      tags: [prompts]
+      summary: Generate reel script, hook, storyboard, captions, hashtags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReelPromptInput"
+      responses:
+        "200":
+          description: Generated reel content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedReel"
+
+  /prompts/edit:
+    post:
+      operationId: editPrompt
+      tags: [prompts]
+      summary: AI edit a prompt/script (shorten, add subtitles, replace background etc.)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptEditInput"
+      responses:
+        "200":
+          description: Edited content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptEditResult"
+
+  /memory:
+    get:
+      operationId: getMemoryItems
+      tags: [memory]
+      summary: List AI Creator Memory items
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [template, style, caption, hook, transition, color, platform_pref, performance]
+        - name: query
+          in: query
+          schema:
+            type: string
+          description: Natural language search
+      responses:
+        "200":
+          description: Memory items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemoryItem"
+    post:
+      operationId: createMemoryItem
+      tags: [memory]
+      summary: Save to AI Creator Memory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryItemInput"
+      responses:
+        "201":
+          description: Created memory item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryItem"
+
+  /memory/{id}:
+    delete:
+      operationId: deleteMemoryItem
+      tags: [memory]
+      summary: Delete a memory item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /workspaces:
+    get:
+      operationId: getWorkspaces
+      tags: [workspaces]
+      summary: List platform workspaces
+      responses:
+        "200":
+          description: List of workspaces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+
+  /workspaces/{platform}/stats:
+    get:
+      operationId: getWorkspaceStats
+      tags: [workspaces]
+      summary: Get stats for a specific platform workspace
+      parameters:
+        - name: platform
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [instagram, youtube, linkedin]
+      responses:
+        "200":
+          description: Workspace stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceStats"
+
+  /schedule/posts:
+    get:
+      operationId: getScheduledPosts
+      tags: [schedule]
+      summary: Get scheduled posts
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Scheduled posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduledPost"
+    post:
+      operationId: schedulePost
+      tags: [schedule]
+      summary: Schedule a post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchedulePostInput"
+      responses:
+        "201":
+          description: Scheduled post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduledPost"
+
+  /schedule/recommendations:
+    get:
+      operationId: getScheduleRecommendations
+      tags: [schedule]
+      summary: AI-recommended best posting times based on academic workload
+      responses:
+        "200":
+          description: Posting time recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleRecommendation"
+
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Overall analytics overview across all platforms
+      responses:
+        "200":
+          description: Analytics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  /analytics/content/{id}:
+    get:
+      operationId: getContentAnalytics
+      tags: [analytics]
+      summary: Analytics for a specific content item with AI coach explanation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Content analytics with AI explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentAnalytics"
+
+  /analytics/growth-chart:
+    get:
+      operationId: getGrowthChart
+      tags: [analytics]
+      summary: Follower/view growth chart data
+      parameters:
+        - name: platform
+          in: query
+          schema:
+            type: string
+            enum: [instagram, youtube, linkedin, all]
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+      responses:
+        "200":
+          description: Growth chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GrowthDataPoint"
+
+  /burnout/status:
+    get:
+      operationId: getBurnoutStatus
+      tags: [burnout]
+      summary: Current burnout risk assessment
+      responses:
+        "200":
+          description: Burnout status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BurnoutStatus"
+
+  /simulator/predict:
+    post:
+      operationId: predictContentPerformance
+      tags: [simulator]
+      summary: Predict virality, reach, watch time before publishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulatorInput"
+      responses:
+        "200":
+          description: Performance prediction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulatorPrediction"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +592,905 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    DashboardSummary:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+        todaysTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        upcomingEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AcademicEvent"
+        productivityScore:
+          type: integer
+          description: 0-100 AI productivity score
+        burnoutRisk:
+          type: integer
+          description: 0-100 burnout risk percentage
+        scheduledPostsToday:
+          type: integer
+        weeklyCalendar:
+          type: array
+          items:
+            $ref: "#/components/schemas/CalendarDay"
+        aiRecommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiRecommendation"
+        quickStats:
+          $ref: "#/components/schemas/QuickStats"
+      required:
+        - user
+        - todaysTasks
+        - upcomingEvents
+        - productivityScore
+        - burnoutRisk
+        - scheduledPostsToday
+        - weeklyCalendar
+        - aiRecommendations
+        - quickStats
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        college:
+          type: ["string", "null"]
+        year:
+          type: ["string", "null"]
+        creatorHandle:
+          type: ["string", "null"]
+        joinedAt:
+          type: string
+          format: date-time
+      required: [id, name, email, joinedAt]
+
+    QuickStats:
+      type: object
+      properties:
+        totalFollowers:
+          type: integer
+        totalViews:
+          type: integer
+        contentThisWeek:
+          type: integer
+        streakDays:
+          type: integer
+      required: [totalFollowers, totalViews, contentThisWeek, streakDays]
+
+    CalendarDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        dayName:
+          type: string
+        taskCount:
+          type: integer
+        eventCount:
+          type: integer
+        scheduledPosts:
+          type: integer
+        load:
+          type: string
+          enum: [light, medium, heavy, exam]
+      required: [date, dayName, taskCount, eventCount, scheduledPosts, load]
+
+    AiRecommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [batch_content, reschedule, rest, trending_topic, reuse_template]
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        actionLabel:
+          type: ["string", "null"]
+      required: [id, type, title, description, priority]
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [record, edit, script, caption, upload, research, collab, other]
+        status:
+          type: string
+          enum: [pending, in_progress, done, skipped]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        platform:
+          type: ["string", "null"]
+          enum: [instagram, youtube, linkedin, null]
+        dueDate:
+          type: ["string", "null"]
+          format: date
+        estimatedMinutes:
+          type: ["integer", "null"]
+        contentId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, type, status, priority, createdAt]
+
+    TaskInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        type:
+          type: string
+          enum: [record, edit, script, caption, upload, research, collab, other]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        dueDate:
+          type: string
+          format: date
+        estimatedMinutes:
+          type: integer
+        contentId:
+          type: integer
+      required: [title, type, priority]
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, done, skipped]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        dueDate:
+          type: string
+          format: date
+        estimatedMinutes:
+          type: integer
+
+    AcademicEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [class, exam, assignment, internship, club, other]
+        date:
+          type: string
+          format: date
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        isHighPriority:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, type, date, isHighPriority, createdAt]
+
+    AcademicEventInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [class, exam, assignment, internship, club, other]
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+        endTime:
+          type: string
+        location:
+          type: string
+        notes:
+          type: string
+        isHighPriority:
+          type: boolean
+      required: [title, type, date]
+
+    BusyWeek:
+      type: object
+      properties:
+        weekStart:
+          type: string
+          format: date
+        weekEnd:
+          type: string
+          format: date
+        loadLevel:
+          type: string
+          enum: [light, moderate, heavy, critical]
+        loadScore:
+          type: integer
+          description: 0-100
+        reasons:
+          type: array
+          items:
+            type: string
+        aiSuggestion:
+          type: string
+      required: [weekStart, weekEnd, loadLevel, loadScore, reasons, aiSuggestion]
+
+    ContentItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [reel, post, video, article, story]
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        status:
+          type: string
+          enum: [draft, scheduled, published, archived]
+        thumbnailUrl:
+          type: ["string", "null"]
+        script:
+          type: ["string", "null"]
+        hook:
+          type: ["string", "null"]
+        captions:
+          type: ["string", "null"]
+        hashtags:
+          type: array
+          items:
+            type: string
+        scheduledAt:
+          type: ["string", "null"]
+          format: date-time
+        publishedAt:
+          type: ["string", "null"]
+          format: date-time
+        views:
+          type: ["integer", "null"]
+        likes:
+          type: ["integer", "null"]
+        comments:
+          type: ["integer", "null"]
+        shares:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, type, platform, status, hashtags, createdAt]
+
+    ContentInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [reel, post, video, article, story]
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        script:
+          type: string
+        hook:
+          type: string
+        captions:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        scheduledAt:
+          type: string
+          format: date-time
+      required: [title, type, platform]
+
+    ContentUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        status:
+          type: string
+          enum: [draft, scheduled, published, archived]
+        script:
+          type: string
+        hook:
+          type: string
+        captions:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        scheduledAt:
+          type: string
+          format: date-time
+
+    ReelPromptInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          description: e.g. "Make a funny placement reel"
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        duration:
+          type: integer
+          description: Target duration in seconds
+        tone:
+          type: string
+          enum: [funny, serious, motivational, educational, trending]
+      required: [prompt, platform]
+
+    GeneratedReel:
+      type: object
+      properties:
+        prompt:
+          type: string
+        hook:
+          type: string
+        script:
+          type: string
+        storyboard:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoryboardScene"
+        captions:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        cta:
+          type: string
+        visualSuggestions:
+          type: array
+          items:
+            type: string
+        estimatedDurationSeconds:
+          type: integer
+      required: [prompt, hook, script, storyboard, captions, hashtags, cta, visualSuggestions, estimatedDurationSeconds]
+
+    StoryboardScene:
+      type: object
+      properties:
+        sceneNumber:
+          type: integer
+        duration:
+          type: integer
+          description: seconds
+        description:
+          type: string
+        cameraAngle:
+          type: string
+        transition:
+          type: string
+        voiceover:
+          type: ["string", "null"]
+      required: [sceneNumber, duration, description, cameraAngle, transition]
+
+    PromptEditInput:
+      type: object
+      properties:
+        originalContent:
+          type: string
+        editInstruction:
+          type: string
+          description: e.g. "Shorten this", "Add subtitles", "Make transitions faster"
+        contentType:
+          type: string
+          enum: [script, caption, storyboard, hooks]
+      required: [originalContent, editInstruction, contentType]
+
+    PromptEditResult:
+      type: object
+      properties:
+        original:
+          type: string
+        edited:
+          type: string
+        changesSummary:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+      required: [original, edited, changesSummary, suggestions]
+
+    MemoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [template, style, caption, hook, transition, color, platform_pref, performance]
+        title:
+          type: string
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        platform:
+          type: ["string", "null"]
+          enum: [instagram, youtube, linkedin, null]
+        timesUsed:
+          type: integer
+        lastUsedAt:
+          type: ["string", "null"]
+          format: date-time
+        performanceNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, title, content, tags, timesUsed, createdAt]
+
+    MemoryItemInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [template, style, caption, hook, transition, color, platform_pref, performance]
+        title:
+          type: string
+          minLength: 1
+        content:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        performanceNote:
+          type: string
+      required: [type, title, content]
+
+    Workspace:
+      type: object
+      properties:
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        handle:
+          type: ["string", "null"]
+        followers:
+          type: integer
+        totalViews:
+          type: integer
+        totalContent:
+          type: integer
+        draftsCount:
+          type: integer
+        scheduledCount:
+          type: integer
+        publishedCount:
+          type: integer
+        avgEngagementRate:
+          type: number
+        lastPostDate:
+          type: ["string", "null"]
+          format: date
+      required: [platform, followers, totalViews, totalContent, draftsCount, scheduledCount, publishedCount, avgEngagementRate]
+
+    WorkspaceStats:
+      type: object
+      properties:
+        platform:
+          type: string
+        weeklyViews:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrowthDataPoint"
+        topContent:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentItem"
+        bestPostingTimes:
+          type: array
+          items:
+            type: string
+        audienceInsights:
+          $ref: "#/components/schemas/AudienceInsights"
+      required: [platform, weeklyViews, topContent, bestPostingTimes, audienceInsights]
+
+    AudienceInsights:
+      type: object
+      properties:
+        ageGroup:
+          type: string
+        topLocations:
+          type: array
+          items:
+            type: string
+        activeHours:
+          type: array
+          items:
+            type: string
+        genderSplit:
+          type: object
+          properties:
+            male:
+              type: integer
+            female:
+              type: integer
+            other:
+              type: integer
+          required: [male, female, other]
+      required: [ageGroup, topLocations, activeHours, genderSplit]
+
+    ScheduledPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        contentId:
+          type: integer
+        contentTitle:
+          type: string
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, published, failed, cancelled]
+        autoPublish:
+          type: boolean
+        aiRecommended:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, contentId, contentTitle, platform, scheduledAt, status, autoPublish, aiRecommended, createdAt]
+
+    SchedulePostInput:
+      type: object
+      properties:
+        contentId:
+          type: integer
+        scheduledAt:
+          type: string
+          format: date-time
+        autoPublish:
+          type: boolean
+      required: [contentId, scheduledAt]
+
+    ScheduleRecommendation:
+      type: object
+      properties:
+        dayOfWeek:
+          type: string
+        timeSlot:
+          type: string
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        score:
+          type: integer
+          description: 0-100 optimal score
+        reason:
+          type: string
+        academicConflict:
+          type: boolean
+      required: [dayOfWeek, timeSlot, platform, score, reason, academicConflict]
+
+    AnalyticsOverview:
+      type: object
+      properties:
+        totalFollowers:
+          type: integer
+        totalViews:
+          type: integer
+        totalLikes:
+          type: integer
+        avgEngagement:
+          type: number
+        bestPerformingPlatform:
+          type: string
+        contentPublishedThisMonth:
+          type: integer
+        viewsThisWeek:
+          type: integer
+        followersGainedThisMonth:
+          type: integer
+        platformBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlatformMetric"
+        aiCoachInsight:
+          type: string
+          description: AI explanation of overall performance
+      required:
+        - totalFollowers
+        - totalViews
+        - totalLikes
+        - avgEngagement
+        - bestPerformingPlatform
+        - contentPublishedThisMonth
+        - viewsThisWeek
+        - followersGainedThisMonth
+        - platformBreakdown
+        - aiCoachInsight
+
+    PlatformMetric:
+      type: object
+      properties:
+        platform:
+          type: string
+        followers:
+          type: integer
+        views:
+          type: integer
+        engagement:
+          type: number
+        growth:
+          type: number
+          description: Percentage growth
+      required: [platform, followers, views, engagement, growth]
+
+    ContentAnalytics:
+      type: object
+      properties:
+        contentId:
+          type: integer
+        title:
+          type: string
+        views:
+          type: integer
+        likes:
+          type: integer
+        comments:
+          type: integer
+        shares:
+          type: integer
+        watchTimePercent:
+          type: number
+        hookStrength:
+          type: integer
+          description: 0-100
+        retentionCurve:
+          type: array
+          items:
+            $ref: "#/components/schemas/RetentionPoint"
+        aiExplanation:
+          type: string
+        aiImprovements:
+          type: array
+          items:
+            type: string
+        suggestedNextContent:
+          type: array
+          items:
+            type: string
+      required:
+        - contentId
+        - title
+        - views
+        - likes
+        - comments
+        - shares
+        - watchTimePercent
+        - hookStrength
+        - retentionCurve
+        - aiExplanation
+        - aiImprovements
+        - suggestedNextContent
+
+    RetentionPoint:
+      type: object
+      properties:
+        second:
+          type: integer
+        retentionPercent:
+          type: number
+      required: [second, retentionPercent]
+
+    GrowthDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        value:
+          type: integer
+        label:
+          type: ["string", "null"]
+      required: [date, value]
+
+    BurnoutStatus:
+      type: object
+      properties:
+        riskPercent:
+          type: integer
+          description: 0-100 burnout risk
+        riskLevel:
+          type: string
+          enum: [low, moderate, high, critical]
+        editingHoursThisWeek:
+          type: number
+        studyWorkloadScore:
+          type: integer
+          description: 0-100
+        postingFrequency:
+          type: integer
+          description: posts per week
+        upcomingDeadlinesCount:
+          type: integer
+        factors:
+          type: array
+          items:
+            $ref: "#/components/schemas/BurnoutFactor"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/BurnoutRecommendation"
+        weeklyTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrowthDataPoint"
+      required:
+        - riskPercent
+        - riskLevel
+        - editingHoursThisWeek
+        - studyWorkloadScore
+        - postingFrequency
+        - upcomingDeadlinesCount
+        - factors
+        - recommendations
+        - weeklyTrend
+
+    BurnoutFactor:
+      type: object
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+      required: [label, value, severity]
+
+    BurnoutRecommendation:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [batch_content, reuse_template, take_break, shift_schedule, reduce_posting]
+        title:
+          type: string
+        description:
+          type: string
+        urgency:
+          type: string
+          enum: [immediate, this_week, next_week]
+      required: [action, title, description, urgency]
+
+    SimulatorInput:
+      type: object
+      properties:
+        contentId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        platform:
+          type: string
+          enum: [instagram, youtube, linkedin]
+        type:
+          type: string
+          enum: [reel, post, video, article, story]
+        hook:
+          type: ["string", "null"]
+        script:
+          type: ["string", "null"]
+        hashtags:
+          type: array
+          items:
+            type: string
+      required: [title, platform, type]
+
+    SimulatorPrediction:
+      type: object
+      properties:
+        viralityScore:
+          type: integer
+          description: 0-100
+        expectedReach:
+          type: integer
+        expectedViews:
+          type: integer
+        watchTimePercent:
+          type: number
+        hookStrength:
+          type: integer
+          description: 0-100
+        trendMatch:
+          type: integer
+          description: 0-100
+        overallScore:
+          type: integer
+          description: 0-100
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        bestPostingTime:
+          type: string
+        competitorBenchmark:
+          type: string
+      required:
+        - viralityScore
+        - expectedReach
+        - expectedViews
+        - watchTimePercent
+        - hookStrength
+        - trendMatch
+        - overallScore
+        - strengths
+        - improvements
+        - bestPostingTime
+        - competitorBenchmark
