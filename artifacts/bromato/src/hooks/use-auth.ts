@@ -6,8 +6,10 @@ interface AuthState {
   user: {
     name: string;
     email: string;
+    avatar?: string | null;
   } | null;
-  login: (email: string) => void;
+  login: (email: string, name?: string) => void;
+  loginWithFirebaseUser: (user: { displayName: string | null; email: string | null; photoURL: string | null }) => void;
   logout: () => void;
 }
 
@@ -16,7 +18,16 @@ export const useAuth = create<AuthState>()(
     (set) => ({
       isAuthenticated: false,
       user: null,
-      login: (email) => set({ isAuthenticated: true, user: { name: 'Alex Creator', email } }),
+      login: (email, name) => set({ isAuthenticated: true, user: { name: name ?? 'Alex Creator', email } }),
+      loginWithFirebaseUser: (fbUser) =>
+        set({
+          isAuthenticated: true,
+          user: {
+            name: fbUser.displayName ?? 'Creator',
+            email: fbUser.email ?? '',
+            avatar: fbUser.photoURL,
+          },
+        }),
       logout: () => set({ isAuthenticated: false, user: null }),
     }),
     {
